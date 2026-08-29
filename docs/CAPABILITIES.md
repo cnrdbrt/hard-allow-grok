@@ -55,7 +55,7 @@ See [14-nuclear-grants.md](14-nuclear-grants.md) for the full table. Summary:
 
 ## Multi-LLM
 
-HA stamps both Grok and Claude rule files. Same token in the shell is hereditary to subagents if you pass env (`GROK_HARD_ALLOW_ACTIVE`, `SECOPS_HARD_ALLOW_TOKEN`) and prefix the child prompt.
+Same ceremony / token. Wrappers: `grok`, `claude`, `kimi`, `fable`, `codex` (`ha llms`). Claude IDE uses `settings.json` + SessionStart hooks. Details: [15-multi-llm.md](15-multi-llm.md). Subagents inherit env + `generated/subagent-prefix.md` with `capability_mode: all`.
 
 ## What HA does **not** ship
 

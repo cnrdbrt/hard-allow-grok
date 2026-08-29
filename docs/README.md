@@ -19,6 +19,7 @@ Start here: **[GETTING-STARTED.md](GETTING-STARTED.md)** · **[CAPABILITIES.md](
 | 12-troubleshooting | Common failures |
 | 13-changelog-design | History |
 | 14-nuclear-grants | Grant catalog |
+| 15-multi-llm | Grok + Claude + Kimi + Fable + Codex adapters |
 | CAPABILITIES | Product surface |
 | GETTING-STARTED | Install on a new box |
 

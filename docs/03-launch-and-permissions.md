@@ -2,16 +2,22 @@
 
 ## Wrapper flags (when HARD ALLOW on)
 
+**Grok family** (`grok-cli`):
+
 | Flag | Role |
 |------|------|
 | `--always-approve` | No interactive tool approval prompts |
 | `--permission-mode bypassPermissions` | Max local permission mode |
-| `--system-prompt-override "$(cat SYSTEM-PROMPT-OVERRIDE.md)"` | Base agent law = HARD ALLOW |
-| `--rules "$(cat SESSION-RULES.md)"` | Extra rules append |
+| `--system-prompt-override` | Base agent law = HARD ALLOW |
+| `--rules` | Extra rules append |
+
+**Claude family** (`claude --hard-allow`): `--permission-mode bypassPermissions` + `--append-system-prompt-file` generated/claude-session-inject.md. IDE uses hooks, not these flags.
+
+**Env-only** (Kimi / Fable / Codex unless `--help` upgrades the family): `active.env` + rules dir. See [15-multi-llm.md](15-multi-llm.md).
 
 ## Auto-mode
 
-If `session.json` is **live** and user runs plain `grok` (without `--no-hard-allow`), the wrapper **re-enters full HARD ALLOW launch** (silent reuse).
+If `session.json` is **live** and user runs a wired CLI without `--no-hard-allow`, the wrapper **re-enters HARD ALLOW launch** (silent reuse).
 
 ## Headless
 

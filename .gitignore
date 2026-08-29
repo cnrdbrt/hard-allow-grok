@@ -9,6 +9,7 @@
 **/grok-paths.env
 **/grok-paths.cmd
 **/grok-paths.json
+**/llm-paths.json
 **/*.jsonl
 **/*.log
 **/*.pid

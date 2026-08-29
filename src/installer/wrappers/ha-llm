@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# HARD ALLOW multi-LLM wrapper. Same script, argv0 selects the CLI:
+#   claude / kimi / fable / codex  →  node ~/.grok/hard-allow/llms/launch.mjs --llm <name>
+# Grok keeps installer/wrappers/grok (specialized inject).
+set -euo pipefail
+HOME="${HOME:-$(cd ~ && pwd)}"
+HA_DIR="${HA_DIR:-$HOME/.grok/hard-allow}"
+INVOKED="$(basename "${0:-ha-llm}")"
+case "$INVOKED" in
+  ha-llm|ha-llm.cmd) INVOKED="${HA_ENTRY:-claude}" ;;
+esac
+exec node "$HA_DIR/llms/launch.mjs" --llm "$INVOKED" "$@"

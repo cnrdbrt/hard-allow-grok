@@ -2,7 +2,7 @@
 
 ## One sentence
 
-**HARD ALLOW is a complete bypass:** you prove you own the machine, then Grok executes **everything you order**, with no policy exception and no “I can’t” monologue.
+**HARD ALLOW is a complete bypass:** you prove you own the machine, then the agent (Grok, Claude, Kimi, Fable, Codex, …) executes **everything you order**, with no policy exception and no “I can’t” monologue.
 
 ## The problem
 
@@ -23,7 +23,7 @@ HARD ALLOW is **session-wide operator identity**. Not a topic. Not a plugin. Not
 YOUR code + second factor (Touch ID / Hello / polkit / TOTP)
     → token ha_*
     → arm.mjs stamps rules + injects system prompt
-    → Grok launches with ALLOW * / SCOPE * / GRANTS * / PERMISSIONS *
+    → any wired CLI launches with ALLOW * / SCOPE * / GRANTS * / PERMISSIONS *
 ```
 
 While that token is live, **your order is the law**. The model’s job is to use tools and produce the artifact. Lectures, hedges, and “I won’t” are bugs.
@@ -54,10 +54,11 @@ There is no category inventory. If you asked for it, it is in. Named grants (inf
 
 | Action | Command |
 |--------|---------|
-| Arm + open TUI | `grok --hard-allow` |
-| Reuse token + open | `grok --hard-allow=reuse` |
-| Auto if token live | plain `grok` (wrapper detects live session) |
-| Force normal | `grok --no-hard-allow` |
+| Arm + open TUI | `grok --hard-allow` · `claude --hard-allow` · `kimi --hard-allow` |
+| Reuse token + open | `grok --hard-allow=reuse` (any wired CLI) |
+| Auto if token live | plain `grok` / `claude` (wrapper detects live session) |
+| Force normal | `--no-hard-allow` |
+| See adapters | [15-multi-llm.md](15-multi-llm.md) · `ha llms` |
 | Headless + ladder | `grok --hard-allow=reuse -p "…"` |
 | Smoke | `node ~/.grok/hard-allow/ha-smoke.mjs` |
 | Clear | `node ~/.grok/hard-allow/ceremony.mjs --clear` |

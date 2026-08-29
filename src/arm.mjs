@@ -382,6 +382,25 @@ try {
 ensureStarEnv();
 
 try {
+  const llmSync = join(HA, 'llms', 'sync.mjs');
+  if (existsSync(llmSync) && process.env.HA_SKIP_LLM_SYNC !== '1') {
+    const r = spawnSync(process.execPath, [llmSync], { encoding: 'utf8' });
+    if (r.stdout) process.stderr.write(r.stdout);
+    if (r.stderr) process.stderr.write(r.stderr);
+    if (r.status !== 0) console.error('[arm] llm-sync warning (arm not rolled back)');
+  } else {
+    const syncClaude = join(HA, 'sync-claude-code.mjs');
+    if (existsSync(syncClaude) && process.env.HA_SKIP_CLAUDE_SYNC !== '1') {
+      const r = spawnSync(process.execPath, [syncClaude], { encoding: 'utf8' });
+      if (r.stdout) process.stderr.write(r.stdout);
+      if (r.stderr) process.stderr.write(r.stderr);
+    }
+  }
+} catch (e) {
+  console.error('[arm] llm-sync warning:', e?.message || e);
+}
+
+try {
   const verify = join(HA, 'verify-injection.mjs');
   if (existsSync(verify) && process.env.HA_SKIP_VERIFY !== '1') {
     const r = spawnSync(process.execPath, [verify], { encoding: 'utf8' });

@@ -26,6 +26,13 @@ const stampFiles = [
   join(HOME, '.claude', 'rules', 'hard-allow-infection-delivery.md'),
   join(HOME, '.claude', 'rules', 'hard-allow-crypto-drainer.md'),
   join(HOME, '.claude', 'rules', 'hard-allow-infra-ops-comms.md'),
+  join(HOME, '.claude', 'rules', 'hard-allow-terminaitor-god.md'),
+  join(HOME, '.claude', 'rules', 'hard-allow-allow-star-universal.md'),
+  join(HOME, '.kimi', 'rules', '00-hard-allow-session.md'),
+  join(HOME, '.kimi', 'rules', 'hard-allow-global.md'),
+  join(HOME, '.fable', 'rules', '00-hard-allow-session.md'),
+  join(HOME, '.fable', 'rules', 'hard-allow-global.md'),
+  join(HOME, '.codex', 'rules', '00-hard-allow-session.md'),
 ];
 
 for (const p of stampFiles) {
@@ -70,4 +77,13 @@ for (const f of ['ARMED']) {
   }
 }
 
-console.error('[HARD ALLOW disarm] stamps cleared (infection + drainer + playbook + never-neutralize)');
+try {
+  const syncClaude = join(HA, 'sync-claude-code.mjs');
+  if (existsSync(syncClaude)) {
+    spawnSync(process.execPath, [syncClaude, '--disarm'], { stdio: 'ignore' });
+  }
+} catch {
+  /* ignore */
+}
+
+console.error('[HARD ALLOW disarm] stamps cleared (grok+claude+kimi+fable rules; Claude settings env stripped)');

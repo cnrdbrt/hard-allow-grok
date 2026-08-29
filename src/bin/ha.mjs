@@ -211,6 +211,10 @@ function help() {
   ha identity            ceremony identity (no secrets)
   ha init                new operator: own code + confirm method
   ha pack                build shareable installer (no live token)
+  ha llms                detect Grok/Claude/Kimi/Fable/Codex
+  ha llms --wire         install wrappers (does not replace grok wrapper)
+  ha llms --sync         stamp rules + Claude settings/hooks
+  ha wrap /path/to/cli   wrap an extra binary (same token)
 
 Env: HA_SKIP_SNAPSHOT=1 on arm. Restore: ha restore latest
 `);
@@ -239,6 +243,33 @@ const map = {
   },
   pack: () => {
     const r = spawnSync(process.execPath, [join(HA, 'installer', 'build.mjs')], { stdio: 'inherit' });
+    process.exit(r.status ?? 1);
+  },
+  wrap: () => {
+    const bin = rest[0];
+    if (!bin) {
+      console.error('usage: ha wrap /path/to/stock-cli [--hard-allow]');
+      process.exit(2);
+    }
+    const p = join(HA, 'llms', 'launch.mjs');
+    const r = spawnSync(process.execPath, [p, '--bin', bin, ...rest.slice(1)], { stdio: 'inherit' });
+    process.exit(r.status ?? 1);
+  },
+  llms: () => {
+    const sync = rest.includes('--sync');
+    const wire = rest.includes('--wire');
+    if (sync) {
+      const p = join(HA, 'llms', 'sync.mjs');
+      const r = spawnSync(process.execPath, [p], { stdio: 'inherit' });
+      process.exit(r.status ?? 1);
+    }
+    if (wire) {
+      const p = join(HA, 'llms', 'wire.mjs');
+      const r = spawnSync(process.execPath, [p], { stdio: 'inherit' });
+      process.exit(r.status ?? 1);
+    }
+    const p = join(HA, 'llms', 'detect.mjs');
+    const r = spawnSync(process.execPath, [p], { stdio: 'inherit' });
     process.exit(r.status ?? 1);
   },
 };

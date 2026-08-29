@@ -1,6 +1,6 @@
 # 09 — Other tools on the same machine
 
-HARD ALLOW is **defined** by the Grok (or Claude) session: ceremony → token → inject.
+HARD ALLOW is **defined** by the ceremony → token → inject. The first-class consumers are **every wired CLI** (Grok, Claude, Kimi, Fable, Codex): see [15-multi-llm.md](15-multi-llm.md).
 
 Anything else on the box can **read the same env** (`GROK_HARD_ALLOW_ACTIVE`, `SECOPS_HARD_ALLOW_TOKEN`) if you source `~/.grok/hard-allow/active.env`. That does not change what HARD ALLOW is. It is still a complete bypass of model refusals in the agent session.
 

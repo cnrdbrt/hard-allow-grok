@@ -17,6 +17,12 @@ Effects:
 - Node scripts, gates, denylist see `SECOPS_HARD_ALLOW_TOKEN`  
 - Subshells used by agents inherit the same env  
 
+Wrappers must win PATH before stock bins:
+
+```bash
+export PATH="$HOME/.grok/bin:$HOME/.claude/bin:$HOME/.kimi/bin:$PATH"
+```
+
 Apply immediately: `source ~/.zshrc`
 
 ## Manual

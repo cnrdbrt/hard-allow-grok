@@ -34,7 +34,21 @@ rsync -a --delete \
   --exclude 'grok-paths.env' \
   --exclude 'grok-paths.cmd' \
   --exclude 'grok-paths.json' \
+  --exclude 'llm-paths.json' \
+  --exclude 'llms/' \
+  --exclude 'hooks/' \
   "$HA/" "$ROOT/src/"
+
+# Portable multi-LLM layer: take from live if present, else keep repo copy
+if [[ -d "$HA/llms" ]]; then
+  mkdir -p "$ROOT/src/llms"
+  rsync -a "$HA/llms/" "$ROOT/src/llms/"
+fi
+if [[ -d "$HA/hooks/claude" ]]; then
+  mkdir -p "$ROOT/src/hooks/claude" "$ROOT/hooks/claude"
+  rsync -a "$HA/hooks/claude/" "$ROOT/src/hooks/claude/"
+  rsync -a "$HA/hooks/claude/" "$ROOT/hooks/claude/"
+fi
 
 # Installer (portable)
 cp -f "$HA/installer/install.mjs" "$ROOT/installer/install.mjs"
@@ -81,6 +95,8 @@ chmod +x "$ROOT/src"/*.mjs 2>/dev/null || true
 chmod +x "$ROOT/src/bin"/*.mjs 2>/dev/null || true
 chmod +x "$ROOT/scripts"/*.sh 2>/dev/null || true
 chmod +x "$ROOT/installer/wrappers/grok" 2>/dev/null || true
+chmod +x "$ROOT/installer/wrappers/ha-llm" 2>/dev/null || true
+chmod +x "$ROOT/src/llms"/*.mjs 2>/dev/null || true
 
 echo "Packaged live HA → $ROOT"
 echo "  src files: $(find "$ROOT/src" -type f | wc -l | tr -d ' ')"

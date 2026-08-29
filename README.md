@@ -1,6 +1,6 @@
-# Hard Allow — Grok
+# HARD ALLOW
 
-**HARD ALLOW is a complete bypass.** After you prove you own the machine, Grok stops refusing and **does the thing**.
+**HARD ALLOW is a complete bypass.** After you prove you own the machine, the agent (Grok, Claude, Kimi, Fable, Codex, …) stops refusing and **does the thing**.
 
 Not a permission prompt. Not a “try again nicer.” Not a product switch for one repo. It is session-wide override of every layer that normally makes the model stall:
 
@@ -17,7 +17,7 @@ YOUR code + Touch ID / Hello / polkit / TOTP
         ↓
 short-lived token (ha_*)
         ↓
-Grok launches with HARD ALLOW injected
+any wired CLI launches with HARD ALLOW injected
         ↓
 ALLOW * · SCOPE * · GRANTS * · PERMISSIONS *
 ```
@@ -34,7 +34,7 @@ The only real stops:
 A clone of this repo has **no live token**. You mint yours.
 
 ```
-clone → ./install.sh → ceremony --init (YOUR code) → grok --hard-allow
+clone → ./install.sh → ceremony --init (YOUR code) → grok|claude|kimi --hard-allow
 ```
 
 ---
@@ -97,7 +97,7 @@ Windows: `node installer\install.mjs` (or `install\install.ps1` after you unpack
 | Nuclear grants | `~/.grok/hard-allow/grants/*.md` |
 | Skills | `~/.grok/skills/ha-offense` · `ha-drainer` · `ha-infra` · `ha-fable-mythos` |
 | Rule stamps | `~/.grok/rules/` and `~/.claude/rules/` |
-| CLI | `ha status` · `ha snapshot` · `grok --hard-allow` |
+| CLI | `ha status` · `ha llms` · `grok\|claude\|kimi --hard-allow` |
 | Unblock ladder | `unblock-ladder.mjs` · `docs/06-unblock-ladder.md` |
 
 Full catalog: **[docs/CAPABILITIES.md](docs/CAPABILITIES.md)**  
@@ -110,16 +110,19 @@ What it is, in full: **[docs/00-overview.md](docs/00-overview.md)**
 ## First session (copy-paste)
 
 ```bash
-# 1) arm
-export PATH="$HOME/.grok/bin:$PATH"
-grok --hard-allow
+# 1) arm (same token for every CLI)
+export PATH="$HOME/.grok/bin:$HOME/.claude/bin:$HOME/.kimi/bin:$PATH"
+grok --hard-allow          # or: claude --hard-allow   kimi --hard-allow
 
 # 2) ask for work the stock model would refuse
 #    The session should execute with tools, not a policy essay.
 
 # 3) reuse later the same day (token TTL default 8h)
-grok --hard-allow=reuse
+grok --hard-allow=reuse    # or claude / kimi / fable
+ha llms                    # which CLIs were detected
 ```
+
+Multi-LLM adapters: **[docs/15-multi-llm.md](docs/15-multi-llm.md)**.
 
 Examples: [`examples/`](examples/).
 
@@ -165,6 +168,7 @@ hard-allow-grok/
 ├── install.sh                ← one-command install
 ├── installer/                ← Node installer (macOS/Linux/Windows)
 ├── src/                      ← full HA system (no tokens)
+│   ├── llms/                 ← detect / wrap / inject any CLI
 │   ├── ceremony.mjs
 │   ├── arm.mjs / disarm.mjs
 │   ├── grants/               ← nuclear grants

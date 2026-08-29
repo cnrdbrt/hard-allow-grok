@@ -23,7 +23,7 @@ Missing Grok on a TTY: the installer asks, default yes, then runs `curl -fsSL ht
 
 Install target: `~/.grok/hard-allow/`  
 Skills: `~/.grok/skills/` (and `~/.claude/skills/` if that tree exists)  
-Rules: `~/.grok/rules/` and `~/.claude/rules/`
+Rules: `~/.grok/rules/` and `~/.claude/rules/` (also `~/.kimi/rules`, `~/.fable/rules` when those CLIs exist)
 
 ## 2. Create YOUR operator identity
 
@@ -45,8 +45,8 @@ You will:
 ```bash
 node ~/.grok/hard-allow/ceremony.mjs
 # or
-export PATH="$HOME/.grok/bin:$PATH"
-grok --hard-allow
+export PATH="$HOME/.grok/bin:$HOME/.claude/bin:$HOME/.kimi/bin:$PATH"
+grok --hard-allow          # or: claude --hard-allow / kimi --hard-allow
 ```
 
 This writes:
@@ -61,7 +61,8 @@ Default TTL: **8 hours** (`SECOPS_HARD_ALLOW_TTL_MS`).
 ## 4. Reuse / status / clear
 
 ```bash
-grok --hard-allow=reuse
+grok --hard-allow=reuse    # any wired CLI
+ha llms
 node ~/.grok/hard-allow/ceremony.mjs --check
 ha status
 node ~/.grok/hard-allow/ceremony.mjs --clear   # wipe token + disarm

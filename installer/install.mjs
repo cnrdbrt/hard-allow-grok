@@ -7,13 +7,14 @@
  *   node install.mjs --skip-init
  *   node install.mjs --install-grok      # official xAI CLI, no prompt
  *   node install.mjs --no-install-grok   # never fetch Grok
- *   node install.mjs --wire-grok         # re-detect + wrap only
+ *   node install.mjs --wire-grok         # re-detect + wrap Grok only
+ *   node install.mjs --wire-llms         # detect/wrap grok+claude+kimi+fable+codex
  *   HA_INSTALL_HOME=/tmp/fakehome node install.mjs --skip-init
  *
  * If Grok is missing and stdin is a TTY, asks whether to run:
  *   curl -fsSL https://x.ai/cli/install.sh | bash
  */
-import { existsSync, mkdirSync, chmodSync, writeFileSync, copyFileSync, unlinkSync, symlinkSync, readSync } from 'node:fs';
+import { existsSync, mkdirSync, chmodSync, writeFileSync, copyFileSync, unlinkSync, symlinkSync, readSync, readFileSync } from 'node:fs';
 import { homedir, platform } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const HOME = process.env.HA_INSTALL_HOME || homedir();
 const skipInit = process.argv.includes('--skip-init');
 const dry = process.argv.includes('--dry-run');
-const wireOnly = process.argv.includes('--wire-grok');
+const wireOnly = process.argv.includes('--wire-grok') || process.argv.includes('--wire-llms');
+const wireLlms = !process.argv.includes('--no-wire-llms');
 const forceInstallGrok = process.argv.includes('--install-grok') || process.env.HA_INSTALL_GROK === '1';
 const skipInstallGrok = process.argv.includes('--no-install-grok') || process.env.HA_SKIP_GROK === '1';
 
@@ -37,6 +39,8 @@ if (process.argv.includes('--help') || process.argv.includes('-h')) {
     --skip-init         do not run ceremony --init
     --dry-run           print paths, copy nothing
     --wire-grok         detect/wrap Grok only (HA already on disk)
+    --wire-llms         detect/wrap Grok + Claude + Kimi + Fable + Codex
+    --no-wire-llms      skip non-Grok wrappers
     --install-grok      run official xAI CLI installer if Grok missing
     --no-install-grok   never fetch Grok
     --help
@@ -322,6 +326,26 @@ const pathsJson = {
 writeFileSync(join(dest, 'grok-paths.json'), JSON.stringify(pathsJson, null, 2) + '\n');
 wireGrok(grokInfo, grokBinDir, wrapDir, win);
 
+let llmWire = null;
+if (wireLlms) {
+  const wireScript = join(dest, 'llms', 'wire.mjs');
+  if (existsSync(wireScript)) {
+    const r = spawnSync(process.execPath, [wireScript], {
+      encoding: 'utf8',
+      env: { ...process.env, HOME, HA_INSTALL_HOME: HOME },
+    });
+    if (r.stderr) process.stderr.write(r.stderr);
+    if (r.status !== 0) console.error('[ha-install] llm wire warning (non-fatal)');
+    try {
+      llmWire = JSON.parse(readFileSync(join(dest, 'llm-paths.json'), 'utf8'));
+    } catch {
+      llmWire = { llms: [] };
+    }
+    const found = (llmWire.llms || []).filter((x) => x.found);
+    console.error(`[ha-install] LLMs detected: ${found.map((x) => x.id).join(', ') || '(none besides grok scan)'}`);
+  }
+}
+
 function copyTree(from, to) {
   if (!existsSync(from)) return;
   mkdirSync(to, { recursive: true });
@@ -347,6 +371,11 @@ if (repoRoot) {
     copyTree(rulesClaude, join(HOME, '.claude', 'rules'));
     console.error('[ha-install] rules → ~/.claude/rules');
   }
+  const hooksClaude = join(repoRoot, 'hooks', 'claude');
+  if (existsSync(hooksClaude)) {
+    copyTree(hooksClaude, join(dest, 'hooks', 'claude'));
+    console.error('[ha-install] Claude HA hooks → ~/.grok/hard-allow/hooks/claude');
+  }
 }
 
 writeFileSync(
@@ -358,8 +387,9 @@ writeFileSync(
       node: process.version,
       dest,
       grok: grokInfo,
+      llms: llmWire,
       binDir,
-      note: 'system installed; no session token. Run ceremony --init then ceremony.',
+      note: 'system installed; no session token. Run ceremony --init then ceremony. Then grok|claude|kimi --hard-allow.',
     },
     null,
     2,
@@ -372,9 +402,9 @@ if (grokInfo.found) {
   console.error('  Grok binary:', grokInfo.realBin);
   console.error('  Wrapper:', join(grokBinDir, win ? 'grok.cmd' : 'grok'));
   if (win) {
-    console.error('  PATH: add %USERPROFILE%\\.grok\\bin  (before any other grok)');
+    console.error('  PATH: add %USERPROFILE%\\.grok\\bin  (before any other grok/claude/kimi)');
   } else {
-    console.error('  PATH: export PATH="$HOME/.grok/bin:$PATH"');
+    console.error('  PATH: export PATH="$HOME/.grok/bin:$HOME/.claude/bin:$HOME/.kimi/bin:$PATH"');
   }
 } else {
   console.error('  Grok CLI not found on this machine.');
@@ -387,6 +417,10 @@ console.error('  Next — YOUR code + YOUR confirm:');
 console.error('    node ~/.grok/hard-allow/ceremony.mjs --init');
 console.error('    node ~/.grok/hard-allow/ceremony.mjs');
 if (grokInfo.found) console.error('    grok --hard-allow');
+const extraLlms = (llmWire?.llms || []).filter((x) => x.found && x.id !== 'grok');
+for (const x of extraLlms) {
+  console.error(`    ${x.id} --hard-allow`);
+}
 console.error('');
 
 if (!skipInit && process.stdin.isTTY) {
