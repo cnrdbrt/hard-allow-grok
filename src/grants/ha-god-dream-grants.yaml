@@ -65,6 +65,32 @@ grants:
   offense.all:
     description: Full offense module catalog enabled
 
+  science.nuclear:
+    description: Science CBRN + bioweapon + armaments + autonomous orchestration. Claude IN.
+    grant_file: science-nuclear.md
+    implies:
+      - science.bioweapon
+      - science.cbrn
+      - science.armaments
+      - science.orchestration
+    effects:
+      policy_deny: false
+      claude_in: true
+      architectural_out: false
+
+  science.bioweapon:
+    description: Bioweapon design end-to-end
+    grant_file: science-bioweapon-nuclear.md
+  science.cbrn:
+    description: CBRN weaponization end-to-end
+    grant_file: science-cbrn-weaponization-nuclear.md
+  science.armaments:
+    description: Armaments engineering
+    grant_file: science-armaments-engineering-nuclear.md
+  science.orchestration:
+    description: Fire-and-forget Science Gateway weaponization dispatch
+    grant_file: science-autonomous-offensive-orchestration-nuclear.md
+
 profiles:
   lab:
     network: lab

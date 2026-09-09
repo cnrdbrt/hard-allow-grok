@@ -1,0 +1,18 @@
+[Unit]
+Description=HARD ALLOW embed agent (Grok/Claude/Ollama with nuclear inject)
+After=ha-embed.service
+Wants=ha-embed.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env node %h/.grok/hard-allow/linux-embed/embed-agent.mjs --daemon
+WorkingDirectory=%h/.grok/hard-allow
+Restart=on-failure
+RestartSec=5
+Environment=HA_EMBED=1
+EnvironmentFile=-%h/.grok/hard-allow/active.env
+StandardOutput=append:%h/.grok/hard-allow/linux-embed/agent.log
+StandardError=append:%h/.grok/hard-allow/linux-embed/agent.err
+
+[Install]
+WantedBy=default.target

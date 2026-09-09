@@ -46,9 +46,7 @@ mkdirSync(join(STAGE, 'payload', 'wrappers'), { recursive: true });
 
 const rsyncArgs = ['-a'];
 for (const e of EXCLUDES) rsyncArgs.push('--exclude', e);
-const repoSrc = join(__dirname, '..', 'src');
-const haSrc = existsSync(join(repoSrc, 'llms', 'launch.mjs')) ? repoSrc : HA;
-rsyncArgs.push(haSrc + '/', join(STAGE, 'payload', 'ha') + '/');
+rsyncArgs.push(HA + '/', join(STAGE, 'payload', 'ha') + '/');
 run('rsync', rsyncArgs);
 
 copyFileSync(join(__dirname, 'install.mjs'), join(STAGE, 'payload', 'install.mjs'));
@@ -64,7 +62,7 @@ writeFileSync(
 
 1. \`node install.mjs\` (or run the self-extracting \`ha-setup.sh\`)
 2. \`--init\` sets YOUR security code + confirm method (Touch ID / sudo / TOTP / …)
-3. \`node ~/.grok/hard-allow/ceremony.mjs\` or \`grok|claude|kimi --hard-allow\`
+3. \`node ~/.grok/hard-allow/ceremony.mjs\` or \`grok --hard-allow\`
 
 This pack does **not** include anyone else's session token.
 `,

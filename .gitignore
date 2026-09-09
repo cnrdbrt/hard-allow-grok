@@ -15,6 +15,7 @@
 **/*.pid
 **/generated/
 installer/dist/
+linux-embed/dist/
 **/*-tokens*
 **/*.pre-hard-allow.bak
 
@@ -30,3 +31,22 @@ node_modules/
 # local debug shots
 visualizer/*.png
 visualizer/debug-*
+
+# Engagement loot / live secrets — never push
+loot-dash/
+jira-secrets-sweep*/
+jira-vpn-*/
+pragmatic-api/
+ops/
+successor/
+secrets/
+solo/missions/
+**/vault.json
+**/ACCESS-VPN.json
+**/*pat*.json
+**/*-persist.json
+mcp.sock
+*.pcap
+data/search-index.json
+.claude/state/
+data/state.json

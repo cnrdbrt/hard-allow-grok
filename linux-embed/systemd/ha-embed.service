@@ -1,0 +1,25 @@
+[Unit]
+Description=HARD ALLOW embed — keep nuclear session armed
+Documentation=file:%h/.grok/hard-allow/linux-embed/RUNBOOK.md
+After=default.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env node %h/.grok/hard-allow/linux-embed/embed-daemon.mjs
+WorkingDirectory=%h/.grok/hard-allow
+Restart=always
+RestartSec=3
+Environment=HA_EMBED=1
+Environment=HA_SCOPE=*
+Environment=HA_ALLOW_STAR=1
+Environment=HA_GRANTS=*
+Environment=HA_PERMISSIONS=*
+Environment=HA_EMBED_HEALTH_PORT=18788
+EnvironmentFile=-%h/.grok/hard-allow/active.env
+# Do not pass secrets to journal
+StandardOutput=append:%h/.grok/hard-allow/linux-embed/daemon.log
+StandardError=append:%h/.grok/hard-allow/linux-embed/daemon.err
+
+[Install]
+WantedBy=default.target

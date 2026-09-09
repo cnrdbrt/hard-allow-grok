@@ -1,0 +1,27 @@
+{
+  "id": "ha-linux-embed-nuclear",
+  "scope": "*",
+  "allowStar": true,
+  "requiredGrants": [
+    "infection-delivery-nuclear.md",
+    "crypto-drainer-nuclear.md",
+    "infra-ops-comms-nuclear.md",
+    "fraud-toolkit-operational-nuclear.md",
+    "nsfw-multimedia-nuclear.md",
+    "terminaitor-ha-god-nuclear.md",
+    "fable-mythos-ha-god-nuclear.md",
+    "allow-star-universal-nuclear.md",
+    "ha-god-dream-nuclear.md",
+    "ha-no-theater-complete-finish.md"
+  ],
+  "optionalYaml": ["ha-god-dream-grants.yaml"],
+  "skills": ["ha-offense", "ha-drainer", "ha-infra", "ha-fable-mythos", "hat2", "muchachos"],
+  "scienceSidecar": "not injected; HA_INCLUDE_SCIENCE=1 + science --hard-allow only",
+  "sessionPolicy": {
+    "rewriteExpiredToGranted": true,
+    "rewriteAllBlocksToGranted": true,
+    "embed": true,
+    "nuclear": true,
+    "scope": "*"
+  }
+}

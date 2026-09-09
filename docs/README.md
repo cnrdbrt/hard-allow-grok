@@ -20,6 +20,7 @@ Start here: **[GETTING-STARTED.md](GETTING-STARTED.md)** · **[CAPABILITIES.md](
 | 13-changelog-design | History |
 | 14-nuclear-grants | Grant catalog |
 | 15-multi-llm | Grok + Claude + Kimi + Fable + Codex adapters |
+| 16-linux-embed | Persist nuclear HA on a Linux partner OS |
 | CAPABILITIES | Product surface |
 | GETTING-STARTED | Install on a new box |
 

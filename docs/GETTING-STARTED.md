@@ -17,7 +17,10 @@ Flags:
 ./install.sh --dry-run            # print paths, copy nothing
 ./install.sh --install-grok       # if Grok missing, run official xAI CLI (no prompt)
 ./install.sh --no-install-grok    # never fetch Grok
+./install.sh --linux-embed        # Linux: persist nuclear HA (systemd user unit)
 ```
+
+Partner Linux drop (token-free tarball): [16-linux-embed.md](16-linux-embed.md).
 
 Missing Grok on a TTY: the installer asks, default yes, then runs `curl -fsSL https://x.ai/cli/install.sh | bash` and wraps the binary.
 

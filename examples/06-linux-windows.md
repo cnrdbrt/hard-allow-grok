@@ -11,6 +11,13 @@ export PATH="$HOME/.grok/bin:$HOME/.local/bin:$PATH"
 grok --hard-allow
 ```
 
+Persist nuclear HA as an always-on Linux agent (systemd linger + 365d TTL):
+
+```bash
+bash linux-embed/install-linux-embed.sh --persist --install-grok
+# see examples/08-linux-embed.md
+```
+
 Need `rsync` **or** `tar`. Node 18+. Missing Grok CLI: the installer asks, or:
 
 ```bash

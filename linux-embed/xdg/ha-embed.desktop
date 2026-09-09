@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=HARD ALLOW embed
+Comment=Keep HARD ALLOW nuclear session armed on this Linux box
+Exec=node %h/.grok/hard-allow/linux-embed/embed-daemon.mjs
+Icon=utilities-terminal
+Terminal=false
+X-GNOME-Autostart-enabled=true
+Hidden=false
+StartupNotify=false
+Categories=System;

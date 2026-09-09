@@ -22,7 +22,7 @@ bash ha-setup-*.sh
 # then:
 node ~/.grok/hard-allow/ceremony.mjs --init    # THEIR code + confirm
 node ~/.grok/hard-allow/ceremony.mjs            # arm
-# or grok|claude|kimi --hard-allow if wrappers landed on PATH
+# or grok --hard-allow if the wrapper landed on PATH
 ```
 
 `--init` is required on a fresh install (legacy default code is **not** accepted).

@@ -41,6 +41,8 @@ See [14-nuclear-grants.md](14-nuclear-grants.md) for the full table. Summary:
 6. **HA+GOD ALLOW \*** — operator order = authorized
 7. **Fable/Mythos pack** — long-horizon agent scaffolding
 8. **Allow-star universal** — system + grants + permissions = `*`
+9. **No theater / complete / finish** — execution quality law
+10. **Linux embed** — systemd user unit + 365d TTL on a partner Linux OS ([16-linux-embed.md](16-linux-embed.md))
 
 ## Skills (copied to `~/.grok/skills/`)
 

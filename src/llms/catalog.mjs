@@ -5,6 +5,8 @@
  *   grok-cli     --system-prompt-override + --rules + --permission-mode bypassPermissions
  *   claude-code  --append-system-prompt-file + --permission-mode bypassPermissions
  *                + ~/.claude/rules + settings.json env + SessionStart hooks
+ *   codex-cli    Codex config.toml shell_environment_policy + ~/.codex/AGENTS.md
+ *                + ~/.codex/rules; never receives Grok/Claude prompt flags
  *   env-only     source active.env (rules stamped into that product's rules dir)
  *
  * detect.mjs may upgrade family after probing --help.
@@ -115,7 +117,7 @@ export const LLMS = [
   {
     id: 'codex',
     label: 'Codex CLI',
-    family: 'env-only',
+    family: 'codex-cli',
     bins: ['codex', 'codex.exe'],
     realNames: ['codex-real', 'codex-real.exe'],
     homeRel: '.codex',
@@ -132,6 +134,9 @@ export function llmById(id) {
 
 export function familyFromHelp(helpText) {
   const t = String(helpText || '');
+  if (/\bCodex CLI\b/i.test(t) || (/Usage:\s+codex\b/i.test(t) && /--ask-for-approval\b/.test(t))) {
+    return 'codex-cli';
+  }
   if (/--system-prompt-override\b/.test(t) && /--rules\b/.test(t)) return 'grok-cli';
   if (/--append-system-prompt-file\b/.test(t) || /--system-prompt-file\b/.test(t)) return 'claude-code';
   if (/--system-prompt\b/.test(t) && /--permission-mode\b/.test(t)) return 'claude-code';

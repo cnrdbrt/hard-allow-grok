@@ -165,7 +165,7 @@ function runOnce({ bin, model, prompt, timeoutMs = 180_000 }) {
 function models() {
   const raw =
     process.env.GROK_HARD_ALLOW_MODELS ||
-    'grok-4.5,grok-build,grok-4';
+    ('openai-gpt-5.5,openai-gpt-4o-mini,openai-gpt-5');
   return raw
     .split(',')
     .map((s) => s.trim())

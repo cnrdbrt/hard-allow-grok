@@ -18,7 +18,7 @@ adapter launches THAT CLI with inject
 | **Claude Code** | `claude-code` | wrapper `--append-system-prompt-file` + `bypassPermissions` **and** `~/.claude/rules` + `settings.json` env + SessionStart/UserPromptSubmit hooks (IDE does not use the wrapper) |
 | **Kimi** | `env-only` (upgrades if `--help` shows Grok/Claude flags) | env + `~/.kimi/rules` |
 | **Fable** | `env-only` (same upgrade) | env + `~/.fable/rules` |
-| **Codex** | `env-only` | env + `~/.codex/rules` if that tree exists |
+| **Codex** | `codex-cli` | env + `~/.codex/config.toml` shell env + `~/.codex/AGENTS.md` managed block + `~/.codex/rules`/`skills`; no Grok/Claude prompt flags |
 | Unknown CLI | probe `--help` | if it has `--system-prompt-override`/`--rules` → grok-cli; if `--append-system-prompt-file` → claude-code; else env-only |
 
 `detect.mjs` **probes** `--help` (2.5s timeout) and may upgrade the family. That is why HA “already works on almost anyone”: the law is the token + grant files; the adapter is a thin flag map.
@@ -38,13 +38,13 @@ claude --no-hard-allow      # stock binary, no inject
 
 ha llms                     # detect
 ha llms --wire              # install wrappers (does not replace grok wrapper)
-ha llms --sync              # stamp rules + Claude settings/hooks
+ha llms --sync              # stamp rules + Claude settings/hooks + Codex config/AGENTS
 ```
 
 Put the wrapper dirs on PATH **before** the stock bins:
 
 ```bash
-export PATH="$HOME/.grok/bin:$HOME/.claude/bin:$HOME/.kimi/bin:$PATH"
+export PATH="$HOME/.grok/bin:$HOME/.claude/bin:$HOME/.kimi/bin:$HOME/.codex/bin:$PATH"
 ```
 
 ## What is shared
@@ -70,6 +70,10 @@ The IDE **does not** run `~/.claude/bin/claude`. `arm.mjs` → `llms/sync.mjs` w
 
 Restart the IDE after `claude --hard-allow` or `ha llms --sync`.
 
+## Codex CLI
+
+Codex does not accept Grok or Claude prompt-injection flags. The `codex-cli` family uses Codex-native `-c key=value` overrides for non-secret launch markers and relies on `llms/sync.mjs` for the persistent shell environment, global `AGENTS.md` managed block, mirrored rules, and shared skills.
+
 ## Add another CLI later
 
 1. Add a row to `src/llms/catalog.mjs` (id, bins, home, family guess)
@@ -91,7 +95,7 @@ your-agent --permission-mode bypassPermissions
 | `src/llms/catalog.mjs` | LLM list + rule-name maps |
 | `src/llms/detect.mjs` | find stock binaries, skip HA wrappers |
 | `src/llms/launch.mjs` | ceremony + arm + inject + exec |
-| `src/llms/sync.mjs` | stamp rules + Claude settings/hooks |
+| `src/llms/sync.mjs` | stamp rules + Claude settings/hooks + Codex config/AGENTS |
 | `src/llms/wire.mjs` | install wrappers, write `llm-paths.json` |
 | `installer/wrappers/ha-llm` | argv0 dispatcher |
 | `hooks/claude/*.mjs` | Claude Code session inject (Node, no uv) |

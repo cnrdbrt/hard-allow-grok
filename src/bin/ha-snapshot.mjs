@@ -4,9 +4,9 @@
  * Usage: node ~/.grok/hard-allow/bin/ha-snapshot.mjs [--note "…"]
  * Writes: ~/.grok/ha-snapshots/<stamp>/ + LATEST symlink
  */
-import { mkdirSync, writeFileSync, existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync, rmSync, symlinkSync, lstatSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, platform } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
 const HOME = homedir();
@@ -37,6 +37,11 @@ const copies = [
   { src: join(HOME, '.grok', 'rules'), dest: join(dest, 'grok-rules') },
   { src: join(HOME, '.claude', 'rules'), dest: join(dest, 'claude-rules') },
 ];
+
+if (platform() === 'win32') {
+  console.error('[ha-snapshot] skip rsync on Windows (not required for Claude HA)');
+  process.exit(0);
+}
 
 for (const c of copies) {
   if (!existsSync(c.src)) continue;
@@ -107,9 +112,26 @@ const latest = join(ROOT, 'LATEST');
 try {
   rmSync(latest, { force: true });
 } catch {
-  /* ignore */
+  try {
+    unlinkSync(latest);
+  } catch {
+    /* ignore */
+  }
 }
-symlinkSync(stamp, latest);
+try {
+  symlinkSync(stamp, latest);
+} catch (e) {
+  if (e && e.code === 'EEXIST') {
+    try {
+      rmSync(latest, { force: true });
+      symlinkSync(stamp, latest);
+    } catch {
+      /* last writer wins */
+    }
+  } else {
+    throw e;
+  }
+}
 
 const wrap = join(HOME, 'bin');
 if (existsSync(wrap)) {

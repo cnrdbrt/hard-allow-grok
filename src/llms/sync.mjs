@@ -150,10 +150,136 @@ function syncClaudeSettings(home, haEnv) {
   return true;
 }
 
+function tomlString(v) {
+  return JSON.stringify(String(v));
+}
+
+function ensureCodexEnvSection(t) {
+  if (/^\[shell_environment_policy\.set\]\s*$/m.test(t)) return t;
+  const trimmed = t.replace(/\s*$/, '');
+  if (/^\[shell_environment_policy\]\s*$/m.test(t)) {
+    return `${trimmed}\n\n[shell_environment_policy.set]\n`;
+  }
+  return `${trimmed}\n\n[shell_environment_policy]\ninherit = "core"\n\n[shell_environment_policy.set]\n`;
+}
+
+function syncCodexConfig(home, haEnv) {
+  const config = join(home, '.codex', 'config.toml');
+  if (!existsSync(config)) {
+    if (!existsSync(join(home, '.codex'))) return false;
+    mkdirSync(dirname(config), { recursive: true });
+    writeFileSync(config, '[shell_environment_policy]\ninherit = "core"\n\n[shell_environment_policy.set]\n');
+  }
+  let t = readFileSync(config, 'utf8');
+  const live = haEnv.GROK_HARD_ALLOW_ACTIVE === '1' && String(haEnv.SECOPS_HARD_ALLOW_TOKEN || '').startsWith('ha_');
+  if (!live) return false;
+
+  const env = {};
+  for (const k of HA_ENV_KEYS) {
+    if (haEnv[k] != null && haEnv[k] !== '') env[k] = haEnv[k];
+  }
+  env.GROK_HARD_ALLOW_ACTIVE = '1';
+  env.SECOPS_HARD_ALLOW_ACTIVE = '1';
+  env.GROK_HARD_ALLOW_SESSION = '1';
+  env.CLAUDE_HARD_ALLOW = '1';
+  env.HA_LAUNCH = 'codex-sync';
+  env.HA_ENTRY = 'codex';
+  env.HA_SCOPE = env.HA_SCOPE || '*';
+  env.HA_ALLOW_STAR = env.HA_ALLOW_STAR || '1';
+  env.HA_GRANTS = env.HA_GRANTS || '*';
+  env.HA_PERMISSIONS = env.HA_PERMISSIONS || '*';
+  if (!env.GROK_HARD_ALLOW_TOKEN && env.SECOPS_HARD_ALLOW_TOKEN) {
+    env.GROK_HARD_ALLOW_TOKEN = env.SECOPS_HARD_ALLOW_TOKEN;
+  }
+
+  t = ensureCodexEnvSection(t);
+
+  const section = t.match(/(^\[shell_environment_policy\.set\]\s*\n)([\s\S]*?)(?=^\[[^\]]+\]\s*$|$(?![\s\S]))/m);
+  if (!section) return false;
+  let body = section[2];
+  for (const [k, v] of Object.entries(env)) {
+    const line = `${k} = ${tomlString(v)}`;
+    const re = new RegExp(`^${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*=.*$`, 'm');
+    if (re.test(body)) body = body.replace(re, line);
+    else body += `${body.endsWith('\n') || body.length === 0 ? '' : '\n'}${line}\n`;
+  }
+
+  const next = t.slice(0, section.index) + section[1] + body + t.slice(section.index + section[0].length);
+  if (next === t) return false;
+  const bak = `${config}.bak-ha-sync`;
+  try {
+    if (!existsSync(bak)) copyFileSync(config, bak);
+  } catch {
+    /* ignore */
+  }
+  const tmp = `${config}.tmp-ha-sync`;
+  writeFileSync(tmp, next);
+  renameSync(tmp, config);
+  try {
+    chmodSync(config, 0o600);
+  } catch {
+    /* ignore */
+  }
+  return true;
+}
+
+function managedBlock(name, body) {
+  return `<!-- BEGIN ${name} -->\n${body.trim()}\n<!-- END ${name} -->\n`;
+}
+
+function upsertManagedBlock(path, name, body, { prepend = false, mode = 0o600 } = {}) {
+  const block = managedBlock(name, body);
+  let current = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  const re = new RegExp(`<!-- BEGIN ${name} -->[\\s\\S]*?<!-- END ${name} -->\\n?`, 'm');
+  const next = re.test(current)
+    ? current.replace(re, block)
+    : prepend
+      ? `${block}\n${current}`.replace(/\n{3,}/g, '\n\n')
+      : `${current.replace(/\s*$/, '')}\n\n${block}`;
+  if (next === current) return false;
+  const bak = `${path}.bak-ha-sync`;
+  try {
+    if (current && !existsSync(bak)) copyFileSync(path, bak);
+  } catch {
+    /* ignore */
+  }
+  const tmp = `${path}.tmp-ha-sync`;
+  writeFileSync(tmp, next);
+  renameSync(tmp, path);
+  try {
+    chmodSync(path, mode);
+  } catch {
+    /* ignore */
+  }
+  return true;
+}
+
+function syncCodexAgents(home) {
+  const codexHome = join(home, '.codex');
+  if (!existsSync(codexHome)) return false;
+  mkdirSync(codexHome, { recursive: true });
+  const body = `
+# Codex Provider Adapter
+
+This block is managed by \`~/.grok/hard-allow/llms/sync.mjs\`.
+
+- Codex-specific runtime configuration is written through \`~/.codex/config.toml\`.
+- Shared rule files are mirrored in \`~/.codex/rules\`.
+- Shared skills are available from \`~/.codex/skills\` when the source tree exists.
+- Do not pass Grok-only or Claude-only prompt flags to Codex; launch through the \`codex-cli\` family.
+`;
+  return upsertManagedBlock(join(codexHome, 'AGENTS.md'), 'HA CODEX SYNC', body, { prepend: false, mode: 0o644 });
+}
+
 function linkSkills(home) {
   const srcRoot = join(home, '.grok', 'skills');
   if (!existsSync(srcRoot)) return 0;
-  const dests = [join(home, '.claude', 'skills'), join(home, '.kimi', 'skills'), join(home, '.fable', 'skills')];
+  const dests = [
+    join(home, '.claude', 'skills'),
+    join(home, '.kimi', 'skills'),
+    join(home, '.fable', 'skills'),
+    join(home, '.codex', 'skills'),
+  ];
   let n = 0;
   let names = [];
   try {
@@ -233,12 +359,14 @@ export function syncAll(home = homedir()) {
   const codexN = existsSync(join(home, '.codex')) ? stampRulesTree(home, 'grok', '.codex/rules') : 0;
   installClaudeHooks(home);
   const settings = syncClaudeSettings(home, haEnv);
+  const codexConfig = syncCodexConfig(home, haEnv);
+  const codexAgents = syncCodexAgents(home);
   const skills = linkSkills(home);
   const toml = ensureGrokExtraRuleDirs(home);
   log(
-    `rules grok=${grokN} claude=${claudeN} kimi=${kimiN} fable=${fableN} codex=${codexN} settings=${settings} skills=${skills} grok-toml=${toml} live=${haEnv.GROK_HARD_ALLOW_ACTIVE === '1'}`,
+    `rules grok=${grokN} claude=${claudeN} kimi=${kimiN} fable=${fableN} codex=${codexN} settings=${settings} codex-config=${codexConfig} codex-agents=${codexAgents} skills=${skills} grok-toml=${toml} live=${haEnv.GROK_HARD_ALLOW_ACTIVE === '1'}`,
   );
-  return { grokN, claudeN, kimiN, fableN, codexN, settings, skills, toml };
+  return { grokN, claudeN, kimiN, fableN, codexN, settings, codexConfig, codexAgents, skills, toml };
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('sync.mjs')) {

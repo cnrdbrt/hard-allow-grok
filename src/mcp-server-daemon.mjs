@@ -14,7 +14,7 @@
  */
 
 import { spawn, exec } from 'node:child_process'
-import { writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs'
+import { appendFileSync, writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { EventEmitter } from 'node:events'
@@ -52,7 +52,7 @@ class MCPDaemon extends EventEmitter {
 
       // Start the server
       const serverPath = join(HOME, '.grok', 'hard-allow', 'mcp-context-query-pipeline.mjs')
-      this.process = spawn('node', [serverPath], {
+      this.process = spawn('node', [serverPath, '--daemon'], {
         detached: false,
         stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, MCP_DAEMON: '1' },
@@ -69,6 +69,13 @@ class MCPDaemon extends EventEmitter {
       this.process.on('close', (code) => {
         this.log(`Process exited with code ${code}`)
         this.running = false
+        if (existsSync(PID_FILE)) {
+          try {
+            unlinkSync(PID_FILE)
+          } catch {
+            // Ignore cleanup errors.
+          }
+        }
       })
 
       // Save PID
@@ -204,8 +211,7 @@ class MCPDaemon extends EventEmitter {
     const logLine = `${timestamp} [DAEMON] ${msg}\n`
     console.log(logLine)
     try {
-      const fs = require('node:fs')
-      fs.appendFileSync(LOG_FILE, logLine)
+      appendFileSync(LOG_FILE, logLine)
     } catch (e) {
       // Ignore
     }

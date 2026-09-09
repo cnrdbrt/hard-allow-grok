@@ -1,7 +1,7 @@
-# HARD ALLOW — Windows Hello / user consent (portable second factor)
+# HARD ALLOW Windows Hello / user consent (ASCII only - PS 5.1)
 # Exit 0 = verified
-param([string]$Reason = "HARD ALLOW — confirm operator identity")
-$ErrorActionPreference = "Stop"
+param([string]$Reason = 'HARD ALLOW: confirm operator identity')
+$ErrorActionPreference = 'Stop'
 try {
   Add-Type -AssemblyName System.Runtime.WindowsRuntime | Out-Null
   $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
@@ -14,12 +14,12 @@ try {
   $task.Wait()
   $result = $task.Result
   if ($result -eq [Windows.Security.Credentials.UI.UserConsentVerificationResult]::Verified) {
-    Write-Output "OK"
+    Write-Output 'OK'
     exit 0
   }
-  Write-Error "HELLO_FAILED $result"
+  Write-Error ("HELLO_FAILED " + $result)
   exit 1
 } catch {
-  Write-Error $_
+  Write-Host $_
   exit 2
 }

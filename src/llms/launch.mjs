@@ -113,7 +113,28 @@ function resolveReal(id) {
   return det;
 }
 
-function injectFlags(info) {
+function hasArg(args, names) {
+  return args.some((a, i) => {
+    if (names.includes(a)) return true;
+    if (names.some((n) => a.startsWith(`${n}=`))) return true;
+    return i > 0 && names.includes(args[i - 1]);
+  });
+}
+
+function codexConfigArg(key, value) {
+  return ['-c', `${key}=${JSON.stringify(String(value))}`];
+}
+
+function hasCodexConfigKey(args, key) {
+  return args.some((a, i) => {
+    if (a === '-c' || a === '--config') return String(args[i + 1] || '').startsWith(`${key}=`);
+    if (a.startsWith('-c=')) return a.slice(3).startsWith(`${key}=`);
+    if (a.startsWith('--config=')) return a.slice(9).startsWith(`${key}=`);
+    return false;
+  });
+}
+
+function injectFlags(info, rest = []) {
   const flags = [];
   const family = info.family || 'env-only';
   const f = info.flags || {};
@@ -139,6 +160,25 @@ function injectFlags(info) {
     if (existsSync(inj)) {
       if (f.appendSystemPromptFile !== false) flags.push('--append-system-prompt-file', inj);
       else if (f.systemPromptFile) flags.push('--system-prompt-file', inj);
+    }
+    return flags;
+  }
+
+  if (family === 'codex-cli') {
+    if (f.config !== false && !hasCodexConfigKey(rest, 'shell_environment_policy.set.HA_ENTRY')) {
+      flags.push(...codexConfigArg('shell_environment_policy.set.HA_ENTRY', info.id || 'codex'));
+    }
+    if (f.config !== false && !hasCodexConfigKey(rest, 'shell_environment_policy.set.HA_LAUNCH')) {
+      flags.push(...codexConfigArg('shell_environment_policy.set.HA_LAUNCH', 'codex-launch'));
+    }
+    if (f.sandbox && process.env.HA_CODEX_SANDBOX && !hasArg(rest, ['--sandbox', '-s'])) {
+      flags.push('--sandbox', process.env.HA_CODEX_SANDBOX);
+    }
+    if (f.askForApproval && process.env.HA_CODEX_APPROVAL_POLICY && !hasArg(rest, ['--ask-for-approval', '-a'])) {
+      flags.push('--ask-for-approval', process.env.HA_CODEX_APPROVAL_POLICY);
+    }
+    if (f.profile && process.env.HA_CODEX_PROFILE && !hasArg(rest, ['--profile', '-p'])) {
+      flags.push('--profile', process.env.HA_CODEX_PROFILE);
     }
     return flags;
   }
@@ -223,6 +263,6 @@ if (wantHa === 1) {
 }
 
 const env = { ...process.env, ...haProcessEnv(llmId, HOME) };
-const flags = injectFlags(info);
+const flags = injectFlags(info, rest);
 console.error(`[HARD ALLOW/${llmId}] launching ${info.realBin} [${info.family}]`);
 runReal(info, [...flags, ...rest], env);

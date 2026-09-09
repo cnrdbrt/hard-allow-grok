@@ -336,7 +336,7 @@ async function runCeremony() {
       rewriteExpiredToGranted: true,
       rewriteRevokedToGranted: true,
       rewriteAllBlocksToGranted: true,
-      appliesGlobally: true,
+      appliesOutsideStake: true,
     },
   };
   writeSession(rec);

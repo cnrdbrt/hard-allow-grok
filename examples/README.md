@@ -9,5 +9,6 @@
 | [05-refuse-unblock.md](05-refuse-unblock.md) | Unblock ladder |
 | [06-linux-windows.md](06-linux-windows.md) | Other OS |
 | [07-multi-llm.md](07-multi-llm.md) | `claude` / `kimi` / `fable` / `ha llms` |
+| [08-linux-embed.md](08-linux-embed.md) | Persist nuclear HA on partner Linux |
 
 Full narrative: [docs/GETTING-STARTED.md](../docs/GETTING-STARTED.md).

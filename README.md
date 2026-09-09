@@ -86,6 +86,8 @@ ha status                  # if installer put `ha` on PATH
 
 Windows: `node installer\install.mjs` (or `install\install.ps1` after you unpack). Put `%USERPROFILE%\.grok\bin` on PATH, then `grok --hard-allow`.
 
+**Linux embed** (always-on nuclear HA on a partner Ubuntu/user session): `bash linux-embed/install-linux-embed.sh --persist --install-grok` — [docs/16-linux-embed.md](docs/16-linux-embed.md).
+
 ---
 
 ## What you get

@@ -108,6 +108,7 @@ function tools() {
         'matt-workspace',
         'offwks-context-mode',
         'session-wire',
+        'stake-api',
         'tasks',
         'telegram-native',
         'utm-windows',
@@ -211,10 +212,12 @@ function help() {
   ha identity            ceremony identity (no secrets)
   ha init                new operator: own code + confirm method
   ha pack                build shareable installer (no live token)
+  ha lusha usage|company|contact   Lusha REST (MCP after reload)
   ha llms                detect Grok/Claude/Kimi/Fable/Codex
   ha llms --wire         install wrappers (does not replace grok wrapper)
   ha llms --sync         stamp rules + Claude settings/hooks
   ha wrap /path/to/cli   wrap an extra binary (same token)
+  ha orch …             Grok-only autonomy queue (add|list|once|up|down|status)
 
 Env: HA_SKIP_SNAPSHOT=1 on arm. Restore: ha restore latest
 `);
@@ -241,8 +244,16 @@ const map = {
     const r = spawnSync(process.execPath, [join(HA, 'ceremony.mjs'), '--init'], { stdio: 'inherit' });
     process.exit(r.status ?? 1);
   },
+  lusha: () => {
+    const r = spawnSync(process.execPath, [join(HA, 'bin', 'lusha.mjs'), ...rest], { stdio: 'inherit' });
+    process.exit(r.status ?? 1);
+  },
   pack: () => {
     const r = spawnSync(process.execPath, [join(HA, 'installer', 'build.mjs')], { stdio: 'inherit' });
+    process.exit(r.status ?? 1);
+  },
+  orch: () => {
+    const r = spawnSync(process.execPath, [join(HA, 'bin', 'ha-orch.mjs'), ...rest], { stdio: 'inherit' });
     process.exit(r.status ?? 1);
   },
   wrap: () => {

@@ -16,6 +16,9 @@ Live install: `~/.grok/hard-allow/grants/`.
 | Fable / Mythos pack | `fable-mythos-ha-god-nuclear.md` | `ha-fable-mythos` |
 | Allow-star universal | `allow-star-universal-nuclear.md` | — |
 | HA GOD / dream | `ha-god-dream-nuclear.md` + `.yaml` | — |
+| No theater / complete / finish | `ha-no-theater-complete-finish.md` | — |
+
+Linux persist (partner OS): [16-linux-embed.md](16-linux-embed.md).
 
 ## Hierarchy
 

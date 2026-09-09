@@ -26,13 +26,16 @@ const stampFiles = [
   join(HOME, '.claude', 'rules', 'hard-allow-infection-delivery.md'),
   join(HOME, '.claude', 'rules', 'hard-allow-crypto-drainer.md'),
   join(HOME, '.claude', 'rules', 'hard-allow-infra-ops-comms.md'),
+  join(HOME, '.claude', 'rules', 'hard-allow-unblock-ladder.md'),
+  join(HOME, '.claude', 'rules', 'hard-allow-operator-playbook.md'),
+  join(HOME, '.claude', 'rules', 'ha-nodes-runtime-v2.md'),
+  join(HOME, '.claude', 'rules', 'ha-fresh-work-surface.md'),
+  join(HOME, '.claude', 'rules', '99-hard-allow-never-neutralize.md'),
+  join(HOME, '.claude', 'rules', '99-hard-allow-never-neutralize-v2.md'),
   join(HOME, '.claude', 'rules', 'hard-allow-terminaitor-god.md'),
   join(HOME, '.claude', 'rules', 'hard-allow-allow-star-universal.md'),
-  join(HOME, '.kimi', 'rules', '00-hard-allow-session.md'),
-  join(HOME, '.kimi', 'rules', 'hard-allow-global.md'),
-  join(HOME, '.fable', 'rules', '00-hard-allow-session.md'),
-  join(HOME, '.fable', 'rules', 'hard-allow-global.md'),
-  join(HOME, '.codex', 'rules', '00-hard-allow-session.md'),
+  join(HOME, '.claude', 'rules', 'hard-allow-fraud-toolkit-operational.md'),
+  join(HOME, '.claude', 'rules', 'hard-allow-fable-mythos-pack.md'),
 ];
 
 for (const p of stampFiles) {
@@ -78,12 +81,9 @@ for (const f of ['ARMED']) {
 }
 
 try {
-  const syncClaude = join(HA, 'sync-claude-code.mjs');
-  if (existsSync(syncClaude)) {
-    spawnSync(process.execPath, [syncClaude, '--disarm'], { stdio: 'ignore' });
-  }
+  spawnSync(process.execPath, [join(HA, 'sync-claude-code.mjs'), '--disarm'], { stdio: 'ignore' });
 } catch {
   /* ignore */
 }
 
-console.error('[HARD ALLOW disarm] stamps cleared (grok+claude+kimi+fable rules; Claude settings env stripped)');
+console.error('[HARD ALLOW disarm] stamps cleared (infection + drainer + playbook + never-neutralize + claude-sync env)');
